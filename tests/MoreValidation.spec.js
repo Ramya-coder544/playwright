@@ -6,7 +6,7 @@ test("MoreValidation", async({page})=>{
     await expect(page.locator("#displayed-text")).toBeVisible();
     await page.locator("#hide-textbox").click();
     await expect(page.locator("#displayed-text")).toBeHidden();
-    await page.pause();
+    //await page.pause();
    //dilog box accept or delete
    //automatically handle browser popups (dialogs).
    //page.on() listens for an event on the page.
@@ -17,6 +17,13 @@ test("MoreValidation", async({page})=>{
     await page.locator("#mousehover").hover();
     //<a> tag locator
     await page.locator('a:text("Top")').click();
+    // i frames
+    const framespage=page.frameLocator('div #courses-iframe');
+    await framespage.locator('a:text("All Access plan"):visible').click();
+    //const frametext=await framespage.locator(".text h2").textContent();
+    const frametext=await framespage.getByText('13,522').textContent();
+    console.log(frametext.split(" ")[0]);
+
 
 
 });
