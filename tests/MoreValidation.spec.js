@@ -23,6 +23,8 @@ test("MoreValidation", async({page})=>{
     //const frametext=await framespage.locator(".text h2").textContent();
     const frametext=await framespage.getByText('13,522').textContent();
     console.log(frametext.split(" ")[0]);
+    
+
 
 
 
