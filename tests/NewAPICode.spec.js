@@ -1,5 +1,5 @@
 const { test, expect, request } = require('@playwright/test');
-
+const {APIUtils} =require('./utils/APIUtils');
 const loginPayload = {
     userEmail: "ramaammu@gmail.com",
     userPassword: "Ammu@2023"
@@ -9,44 +9,17 @@ const orderPayLoad={
               productOrderedId: "6960ea76c941646b7a8b3dd5"}]
             };
 
-let token;
-let orderId;
+let response;
 
 test.beforeAll(async () => {
-
+//login API
     const apiContext = await request.newContext();
-
-    const loginResponse = await apiContext.post(
-        'https://rahulshettyacademy.com/api/ecom/auth/login',
-        {
-            data: loginPayload
-        }
-    );
-
-    expect(loginResponse.ok()).toBeTruthy();
-
-    const loginResponseJson = await loginResponse.json();
-
-    token = loginResponseJson.token;
-
-    console.log(token);
+     const apiUtils = new APIUtils(apiContext,loginPayload);
+     response=await apiUtils.createOrder(orderPayLoad);
 
     //creating order via API
 
-    const orderResponse = await apiContext.post("https://rahulshettyacademy.com/api/ecom/order/create-order",
-        {
-
-         data: orderPayLoad,
-         headers: {
-                   Authorization : token,
-                   'content-type' :'application/json'
-                },
-
-        })
-        const orderResponseJson=await orderResponse.json();
-        console.log(orderResponseJson);
-        orderId= orderResponseJson.orders[0];
-  
+    
 
 });
 
@@ -55,7 +28,7 @@ test('PlaceOrder', async ({ page }) => {
     // Inject token into local storage before page loads
     await page.addInitScript(value => {
         window.localStorage.setItem('token', value);
-    }, token);
+    }, response.token);
     
     await page.goto("https://rahulshettyacademy.com/client");
 
@@ -68,7 +41,7 @@ test('PlaceOrder', async ({ page }) => {
         const rowOrderId = await rows.nth(i).locator("th")
             .textContent();
 
-        if (orderId.includes(rowOrderId.trim())) {
+        if (response.orderId.includes(rowOrderId.trim())) {
 
             await rows.nth(i).locator("button").first().click();
 
@@ -78,6 +51,6 @@ test('PlaceOrder', async ({ page }) => {
     // Verify order details page
     const orderDetails = await page.locator(".col-text") .textContent();
     await page.pause();
-    expect(orderId.includes(orderDetails.trim())).toBeTruthy();
+    expect(response.orderId.includes(orderDetails.trim())).toBeTruthy();
 
 });
