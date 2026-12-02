@@ -1,35 +1,23 @@
 // @ts-check
-// 
-import { chromium, defineConfig, devices, firefox, webkit } from '@playwright/test';
-import { trace } from 'console';
-
-//const {devices}= require('@playwright/test');
-
-
+const { defineConfig } = require('@playwright/test');
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
-
-const config=({
+const config = defineConfig({
   testDir: './tests',
-  timeout: 40*1000,
-   expect:
-  {
-   timeout:   5000,
-   
+  timeout: 50 * 1000,
+  expect: {
+    timeout: 5000,
   },
   reporter: 'html',
-  
-  use:{
+  use: {
     browserName: 'chromium',
     headless: false,
-    screenshot:'on',
-    trace: 'Retain-on-failure' // off, on to track the logs
-  }
-
-  
+    screenshot: 'on',
+    trace: 'on',
+  },
 });
 
-module.exports=config
+module.exports = config;
 

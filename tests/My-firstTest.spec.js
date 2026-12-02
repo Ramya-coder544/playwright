@@ -1,10 +1,11 @@
 const {test, expect}= require('@playwright/test');
 const { title } = require('process');
 
-test('First Playwright test',async({browser})=>
+test.only('First Playwright test',async({browser})=>
 {
 const context=await browser.newContext();
 const page= await context.newPage();
+//page.route('**/*.css',route=>route.abort());// blocking the css files to load the page faster
 const Username= page.locator('input#email');
 const Password= page.locator('input#password');
 const SignIn=page.locator('#login-btn');
@@ -35,6 +36,8 @@ const Password=page.locator('#password');
 const DocumentLink=page.locator('[href*="documents-request"]');
 const SignIn=page.locator("#signInBtn");
 const CardTitle=page.locator('.card-body a');
+page.on('request',request=>console.log(request.url()));//on is listener method for request and response
+page.on('response',response=>console.log(response.url(),response.status()));;
 await page.goto("https://rahulshettyacademy.com/loginpagePractise/");
 console.log(await page.title());
 
